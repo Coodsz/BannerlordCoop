@@ -104,21 +104,12 @@ internal sealed partial class LordBarterHandler
         return MathF.Clamp(playerStrength / opponentStrength, 0f, 1f);
     }
 
-    private static float CalculatePlayerWealth(Hero playerHero, MobileParty playerParty)
+    private static int CalculatePlayerWealth(Hero playerHero, MobileParty playerParty)
     {
-        var wealth = (float)playerHero.Gold;
-        foreach (var item in playerParty.ItemRoster)
-        {
-            wealth += (float)item.EquipmentElement.Item.Value * item.Amount;
-            if (wealth >= int.MaxValue)
-            {
-                wealth = int.MaxValue;
-                break;
-            }
-        }
-
-        wealth = MathF.Clamp(wealth, 0f, int.MaxValue);
-        return wealth + 3000f + (int)(playerHero.Clan.Renown * 50f);
+        // Vanilla adds gold and goods as whole numbers and rounds once, a running float sum drifts a denar past 16.7M
+        long goods = playerHero.Gold + playerParty.ItemRoster.Sum(item => (long)item.EquipmentElement.Item.Value * item.Amount);
+        var wealth = goods >= int.MaxValue ? int.MaxValue : (int)MathF.Clamp(goods, 0f, int.MaxValue);
+        return wealth + 3000 + (int)(playerHero.Clan.Renown * 50f);
     }
 
     private static float CalculateWealthFactor(float strengthRatio, MobileParty playerParty)
