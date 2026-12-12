@@ -570,6 +570,9 @@ public class LordBarterSyncTests : MapEventTestBase
 
                 new GoldBarterBehavior().RegisterEvents();
                 playerHero.Gold = initialPlayerGold;
+                // Vanilla prices passage off the player's own party and hero, so a rich lord must not raise it.
+                Assert.Same(targetHero, targetHero.Clan.Leader);
+                targetHero.Gold = 100_000_000;
                 VillageHostileFactionStanceHelper.ApplyWarStance(
                     playerHero.MapFaction,
                     targetHero.MapFaction);

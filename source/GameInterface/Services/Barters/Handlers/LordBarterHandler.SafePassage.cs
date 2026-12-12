@@ -31,7 +31,6 @@ internal sealed partial class LordBarterHandler
             playerHero,
             playerParty,
             targetHero,
-            targetParty,
             parties.PlayerSide,
             parties.OpponentSide);
 
@@ -43,7 +42,6 @@ internal sealed partial class LordBarterHandler
         Hero playerHero,
         MobileParty playerParty,
         Hero targetHero,
-        MobileParty targetParty,
         IEnumerable<MobileParty> playerSide,
         IEnumerable<MobileParty> opponentSide)
     {
@@ -55,7 +53,6 @@ internal sealed partial class LordBarterHandler
                     playerHero,
                     playerParty,
                     targetHero,
-                    targetParty,
                     playerSide,
                     opponentSide)
                 : barterable.GetValueForFaction(targetHero.Clan);
@@ -70,7 +67,6 @@ internal sealed partial class LordBarterHandler
         Hero playerHero,
         MobileParty playerParty,
         Hero targetHero,
-        MobileParty targetParty,
         IEnumerable<MobileParty> playerSide,
         IEnumerable<MobileParty> opponentSide)
     {
@@ -82,9 +78,9 @@ internal sealed partial class LordBarterHandler
         var price = (int)((wealth * wealthFactor) + 1000f);
         price /= 2;
         price += (int)(0.3f * wealthFactor *
-                       Campaign.Current.Models.ValuationModel.GetMilitaryValueOfParty(targetParty));
+                       Campaign.Current.Models.ValuationModel.GetMilitaryValueOfParty(playerParty));
         price += (int)(0.3f * wealthFactor *
-                       Campaign.Current.Models.ValuationModel.GetValueOfHero(targetHero));
+                       Campaign.Current.Models.ValuationModel.GetValueOfHero(playerHero));
         if (playerHero.GetPerkValue(DefaultPerks.Trade.MarketDealer))
             price += MathF.Round(price * DefaultPerks.Trade.MarketDealer.PrimaryBonus);
 
@@ -121,7 +117,7 @@ internal sealed partial class LordBarterHandler
         }
 
         wealth = MathF.Clamp(wealth, 0f, int.MaxValue);
-        return wealth + 3000f + (playerHero.Clan.Renown * 50f);
+        return wealth + 3000f + (int)(playerHero.Clan.Renown * 50f);
     }
 
     private static float CalculateWealthFactor(float strengthRatio, MobileParty playerParty)
