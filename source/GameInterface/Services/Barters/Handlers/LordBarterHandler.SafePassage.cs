@@ -77,6 +77,7 @@ internal sealed partial class LordBarterHandler
 
         var price = (int)((wealth * wealthFactor) + 1000f);
         price /= 2;
+        // Vanilla values the other side of the barter here, which is the player's party and hero
         price += (int)(0.3f * wealthFactor *
                        Campaign.Current.Models.ValuationModel.GetMilitaryValueOfParty(playerParty));
         price += (int)(0.3f * wealthFactor *
